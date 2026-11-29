@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+
+	"github.com/Ackberry/juno/api/internal/config"
 )
 
 func healthz(w http.ResponseWriter, r *http.Request) {
@@ -16,6 +18,11 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
 
-	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
+	}
+	addr := ":" + cfg.Port
+	log.Println("listening on port", cfg.Port)
+	log.Fatal(http.ListenAndServe(addr, mux))
 }
